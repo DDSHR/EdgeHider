@@ -9,3 +9,5 @@ build/
 # Xcode user state
 *.xcuserstate
 xcuserdata/
+
+/Windows/*.exe

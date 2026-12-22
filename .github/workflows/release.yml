@@ -1,0 +1,60 @@
+name: Publish EdgeHider 1.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['RELEASE-1.2.0.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: |
+          bash build_app.sh
+          test "$(uname -m)" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/EdgeHider.app/Contents/Info.plist)" = 1.2.0
+          ditto -c -k --sequesterRsrc --keepParent build/EdgeHider.app EdgeHider-v1.2.0-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: EdgeHider-v1.2.0-macOS-arm64.zip
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go -C Windows vet ./...
+      - run: go -C Windows test -v ./...
+      - run: go -C Windows build -trimpath -ldflags="-H windowsgui -s -w" -o EdgeHider.exe .
+      - run: |
+          Copy-Item Windows/README.md README.txt
+          Copy-Item LICENSE LICENSE.txt
+          Compress-Archive -Path Windows/EdgeHider.exe,README.txt,LICENSE.txt -DestinationPath EdgeHider-v1.2.0-Windows-x64-preview.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: EdgeHider-v1.2.0-Windows-x64-preview.zip
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: packages
+      - working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.zip > SHA256SUMS.txt
+          gh release create v1.2.0 --target "$GITHUB_SHA" --title "EdgeHider v1.2.0 · 三边隐藏与 Windows 预览版" --notes-file ../RELEASE-1.2.0.md *.zip SHA256SUMS.txt

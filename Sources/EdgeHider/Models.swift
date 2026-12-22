@@ -3,15 +3,27 @@ import AppKit
 
 // MARK: - 隐藏方向
 enum HiddenSide: String, Codable, CaseIterable {
-    case left, right, top, bottom
+    case left, right, top
     case automatic  // 自动根据窗口靠近的边缘判断
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let value = try container.decode(String.self)
+        // 旧版固定底部的应用改用三边自动检测，保留其他配置。
+        if value == "bottom" {
+            self = .automatic
+        } else if let side = Self(rawValue: value) {
+            self = side
+        } else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "未知隐藏方向")
+        }
+    }
 
     var displayName: String {
         switch self {
         case .left: return "左侧"
         case .right: return "右侧"
         case .top: return "顶部"
-        case .bottom: return "底部"
         case .automatic: return "自动检测"
         }
     }

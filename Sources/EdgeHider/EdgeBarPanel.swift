@@ -6,14 +6,13 @@ class EdgeBarPanel: NSPanel {
 
     init(pid: pid_t, icon: NSImage, screenFrame: CGRect, side: HiddenSide) {
         self.pid = pid
-        let horizontal = side == .top || side == .bottom
+        let horizontal = side == .top
         let w: CGFloat = horizontal ? 60 : 24, h: CGFloat = horizontal ? 24 : 60
         var origin: CGPoint
         switch side {
         case .left: origin = CGPoint(x: screenFrame.minX, y: screenFrame.midY - h/2)
         case .right: origin = CGPoint(x: screenFrame.maxX - w, y: screenFrame.midY - h/2)
         case .top: origin = CGPoint(x: screenFrame.midX - w/2, y: screenFrame.maxY - h)
-        case .bottom: origin = CGPoint(x: screenFrame.midX - w/2, y: screenFrame.minY)
         case .automatic: origin = CGPoint(x: screenFrame.minX, y: screenFrame.midY - h/2)
         }
         super.init(contentRect: CGRect(origin: origin, size: CGSize(width: w, height: h)),
@@ -43,7 +42,6 @@ class EdgeBarPanel: NSPanel {
         case .left, .automatic: f.origin = CGPoint(x: screenFrame.minX, y: offset)
         case .right: f.origin = CGPoint(x: screenFrame.maxX - f.width, y: offset)
         case .top: f.origin = CGPoint(x: offset, y: screenFrame.maxY - f.height)
-        case .bottom: f.origin = CGPoint(x: offset, y: screenFrame.minY)
         }
         setFrame(f, display: true)
     }

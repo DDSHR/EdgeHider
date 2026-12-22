@@ -38,11 +38,20 @@ final class ConfigTests: XCTestCase {
         XCTAssertThrowsError(try file.validate())
     }
 
+    func testLegacyBottomMigratesWithoutLosingSettings() throws {
+        let data = Data(#"{"bundleIdentifier":"com.example.app","isEnabled":true,"hiddenSide":"bottom","edgeThreshold":12}"#.utf8)
+        let config = try JSONDecoder.imported.decode(AppConfig.self, from: data)
+        XCTAssertEqual(config.hiddenSide, .automatic)
+        XCTAssertTrue(config.isEnabled)
+        XCTAssertEqual(config.edgeThreshold, 12)
+        XCTAssertThrowsError(try JSONDecoder().decode(HiddenSide.self, from: Data(#""invalid""#.utf8)))
+    }
+
     func testExportImportRoundTrip() throws {
         var config = AppConfig.default
         config.bundleIdentifier = "com.example.app"
         config.isEnabled = true
-        config.hiddenSide = .bottom
+        config.hiddenSide = .top
         let original = ConfigFile(version: ConfigFile.currentVersion, exportedAt: Date(), globalSettings: .default,
                                   appConfigs: [config.bundleIdentifier: config])
         let data = try JSONEncoder.prettyEncoded.encode(original)

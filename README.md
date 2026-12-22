@@ -1,12 +1,23 @@
-# EdgeHider — macOS 窗口边缘自动隐藏工具
+# EdgeHider — macOS 与 Windows 窗口边缘自动隐藏工具
+
+**v1.2.0** · [下载与安装](https://github.com/DDSHR/EdgeHider/releases/latest) · [更新日志](CHANGELOG.md)
+
+| 平台 | 下载包 | 隐藏方式 |
+| --- | --- | --- |
+| macOS 13+（Apple 芯片） | macOS-arm64 | 滑出屏幕，支持边条和动画 |
+| Windows 10 22H2 / 11（x64） | Windows-x64-preview | 系统最小化，保留任务栏入口 |
+
+两版均支持左、右、上三边。Windows 版请先打开普通窗口，再从托盘菜单勾选应用。详见 [Windows 预览版指南](Windows/README.md)。
+
+## macOS
 
 ![EdgeHider：窗口靠边收起，需要时轻轻唤回](docs/images/cover.png)
 
 把任意应用的窗口拖到屏幕边缘，它会自动缩进屏幕外；鼠标再靠近那条边，窗口又自动弹出来。复刻老版 PC QQ 桌面边栏的体验，并做成"万能版"——自由选择对哪些应用生效、每个应用配不同动画。
 
-**当前版本 v1.1.5**
+**macOS 版使用说明**
 
-1.1.5 修正露出边条设置：完全隐藏内部对应 1，其他宽度统一加 1 定位。31 项自动化测试通过；锁屏/解锁恢复已由项目维护者实机验证通过。
+仅左侧、右侧和顶部触发隐藏。底边不触发，左右下角仍按侧边判断。旧配置中的“底部”会自动转为“自动检测”。
 
 **已知限制**：在其他应用的原生全屏 Space 内直接操作第三方真实窗口仍未实现，目前唤回可能切换桌面。相关求助见 [Issue #1](https://github.com/DDSHR/EdgeHider/issues/1)，实验代码与结果见 [FullscreenProbe](Tools/FullscreenProbe/README.md)。
 
@@ -40,14 +51,14 @@
 
 - 🖱️ 自由勾选应用
 - 🎬 弹簧 / 舒缓滑动 / 滑动 / 柔和滑动 / 瞬间切换
-- 📐 方向自适应（自动 / 固定四边）
+- 📐 方向自适应（自动 / 固定左、右或上）
 - 🎛️ 可调热区宽度、露出边条、吸附灵敏度、自动隐藏延时
 - 📋 菜单栏常驻，配置自动保存
 
 ## 系统要求
 
 - **macOS 13.0 (Ventura) 或更高**（开机自启功能需要）
-- 已安装 Xcode 命令行工具（`xcode-select --install`）
+- 仅从源码编译时需要 Xcode 命令行工具（`xcode-select --install`）
 - 需要授予**辅助功能（Accessibility）权限**
 
 ## 在你的 Mac 上构建
@@ -85,7 +96,7 @@ EdgeHider/
 │   ├── AppListManager.swift        # 应用列表 + 配置持久化 + 导入导出
 │   ├── AnimationEngine.swift        # AX API + 8 种动画
 │   ├── EdgeHiderService.swift      # 窗口扫描 / 边缘检测 / 热区（多屏）
-│   ├── WindowGeometry.swift       # 多屏坐标和四边几何计算
+│   ├── WindowGeometry.swift       # 多屏坐标和三边几何计算
 │   ├── EdgeBarPanel.swift          # 边缘恢复标签
 │   ├── SettingsView.swift         # SwiftUI 设置界面
 │   └── LaunchAtLoginManager.swift # SMAppService 开机自启

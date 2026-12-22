@@ -41,6 +41,20 @@ final class WindowGeometryTests: XCTestCase {
         XCTAssertNil(WindowGeometry.edge(frame: frame, screen: main, threshold: 12, preferred: .right))
     }
 
+    func testBottomIgnoredButLowerCornersStillUseSideEdges() {
+        for screen in [main, main.offsetBy(dx: -1440, dy: -900)] {
+            func detect(_ x: CGFloat) -> HiddenSide? {
+                let frame = CGRect(x: x, y: screen.minY, width: 400, height: 300)
+                return WindowGeometry.edge(frame: frame, screen: screen, threshold: 12, preferred: .automatic)
+            }
+            XCTAssertNil(detect(screen.midX))
+            XCTAssertEqual(detect(screen.minX + 4), .left)
+            XCTAssertEqual(detect(screen.maxX - 404), .right)
+            let top = CGRect(x: screen.midX, y: screen.maxY - 300, width: 400, height: 300)
+            XCTAssertEqual(WindowGeometry.edge(frame: top, screen: screen, threshold: 12, preferred: .automatic), .top)
+        }
+    }
+
     func testThresholdAndOvershoot() {
         let near = CGRect(x: -8, y: 200, width: 400, height: 300)
         XCTAssertEqual(WindowGeometry.edge(frame: near, screen: main, threshold: 12, preferred: .left), .left)
@@ -48,11 +62,10 @@ final class WindowGeometryTests: XCTestCase {
         XCTAssertNil(WindowGeometry.edge(frame: CGRect(x: -800, y: 200, width: 400, height: 300), screen: main, threshold: 12, preferred: .automatic))
     }
 
-    func testHiddenFramesForAllFourSides() {
+    func testHiddenFramesForAllThreeSides() {
         let frame = CGRect(x: 200, y: 200, width: 400, height: 300)
         let expected: [(HiddenSide, CGPoint)] = [(.left, CGPoint(x: -394, y: 200)),
-            (.right, CGPoint(x: 1434, y: 200)), (.top, CGPoint(x: 200, y: 894)),
-            (.bottom, CGPoint(x: 200, y: -294))]
+            (.right, CGPoint(x: 1434, y: 200)), (.top, CGPoint(x: 200, y: 894))]
         for (side, origin) in expected {
             let hidden = WindowGeometry.hidden(frame, side: side, screen: main, peek: 5)
             XCTAssertEqual(hidden.origin, origin)
@@ -64,7 +77,7 @@ final class WindowGeometryTests: XCTestCase {
         let frame = CGRect(x: 200, y: 200, width: 400, height: 300)
         for screen in [main, CGRect(x: -1920, y: 900, width: 1920, height: 1080)] {
             let aligned = WindowGeometry.aligned(frame, side: .left, screen: screen)
-            for side: HiddenSide in [.left, .right, .top, .bottom, .automatic] {
+            for side: HiddenSide in [.left, .right, .top, .automatic] {
                 let hidden = WindowGeometry.hidden(aligned, side: side, screen: screen, peek: 0)
                 let overlap = hidden.intersection(screen)
                 XCTAssertFalse(overlap.isNull)
@@ -77,7 +90,7 @@ final class WindowGeometryTests: XCTestCase {
     func testPeekSettingsMapToPositioningWidthPlusOne() {
         let frame = CGRect(x: 200, y: 200, width: 400, height: 300)
         for peek: CGFloat in [0, 1, 5, 10, 15, 20, 30] {
-            for side: HiddenSide in [.left, .right, .top, .bottom, .automatic] {
+            for side: HiddenSide in [.left, .right, .top, .automatic] {
                 let hidden = WindowGeometry.hidden(frame, side: side, screen: main, peek: peek)
                 let overlap = hidden.intersection(main)
                 XCTAssertEqual(min(overlap.width, overlap.height), peek + 1)

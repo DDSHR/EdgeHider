@@ -33,7 +33,7 @@ def base(kicker, title, subtitle):
     text(im,(884,678),'功能示意 · 虚构内容 · 非实机录屏',16,MUTED)
     return im
 
-icon = Image.open(ROOT/'AppIcon.png').convert('RGB')
+icon = Image.open(ROOT/'AppIcon.appiconset/icon_512@2x.png').convert('RGB')
 def brand(im, x, y, size=62):
     thumb=icon.resize((size,size),Image.Resampling.LANCZOS)
     mask=Image.new('L',(size,size)); ImageDraw.Draw(mask).rounded_rectangle((0,0,size,size),size//5,fill=255)
@@ -93,7 +93,7 @@ for i,(title,desc) in enumerate((('01  靠边隐藏','把已勾选应用的窗�
     text(im,(x+22,539),desc,18,MUTED)
 im.save(OUT/'workflow.png',optimize=True)
 
-im=base('MADE FOR YOUR OWN WORKFLOW','每个应用，都可以有自己的节奏','按应用启用 · 四边方向 · 八种动画 · 配置导入与导出')
+im=base('MADE FOR YOUR OWN WORKFLOW','每个应用，都可以有自己的节奏','按应用启用 · 左、右、上 · 八种动画 · 配置导入与导出')
 features=[('01','自由选择应用','只为你勾选的应用启用边缘隐藏。'),('02','多显示器支持','按窗口所在屏幕检测边缘与热区。'),('03','动画与延时','选择动画效果，调整隐藏等待时间。'),('04','锁屏恢复','解锁后恢复窗口管理，已实机验证。')]
 for i,(n,title,desc) in enumerate(features):
     x=56+(i%2)*594; y=210+(i//2)*216

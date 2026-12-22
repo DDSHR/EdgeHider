@@ -1,0 +1,34 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Windows/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['Windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go vet ./...
+      - run: go test -v ./...
+      - run: go build -trimpath -ldflags="-H windowsgui -s -w" -o EdgeHider.exe .
+      - run: |
+          Copy-Item README.md README.txt
+          Copy-Item ../LICENSE LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EdgeHider-Windows-x64-preview
+          path: |
+            Windows/EdgeHider.exe
+            Windows/README.txt
+            Windows/LICENSE.txt

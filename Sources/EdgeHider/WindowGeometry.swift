@@ -21,7 +21,7 @@ enum WindowGeometry {
     static func edge(frame: CGRect, screen: CGRect, threshold: CGFloat, preferred: HiddenSide) -> HiddenSide? {
         let distances: [(HiddenSide, CGFloat)] = [
             (.left, abs(frame.minX - screen.minX)), (.right, abs(screen.maxX - frame.maxX)),
-            (.bottom, abs(frame.minY - screen.minY)), (.top, abs(screen.maxY - frame.maxY))
+            (.top, abs(screen.maxY - frame.maxY))
         ]
         return distances.filter { preferred == .automatic || $0.0 == preferred }
             .filter { $0.1 <= threshold }.min { $0.1 < $1.1 }?.0
@@ -40,7 +40,6 @@ enum WindowGeometry {
         case .left, .automatic: result.origin.x = screen.minX
         case .right: result.origin.x = screen.maxX - frame.width
         case .top: result.origin.y = screen.maxY - frame.height
-        case .bottom: result.origin.y = screen.minY
         }
         return result
     }
@@ -53,7 +52,6 @@ enum WindowGeometry {
         case .left, .automatic: result.origin.x = screen.minX - frame.width + peek
         case .right: result.origin.x = screen.maxX - peek
         case .top: result.origin.y = screen.maxY - peek
-        case .bottom: result.origin.y = screen.minY - frame.height + peek
         }
         return result
     }
@@ -63,7 +61,6 @@ enum WindowGeometry {
         case .left, .automatic: return CGRect(x: screen.minX, y: bar.minY, width: width, height: bar.height)
         case .right: return CGRect(x: screen.maxX - width, y: bar.minY, width: width, height: bar.height)
         case .top: return CGRect(x: bar.minX, y: screen.maxY - width, width: bar.width, height: width)
-        case .bottom: return CGRect(x: bar.minX, y: screen.minY, width: bar.width, height: width)
         }
     }
 }

@@ -390,7 +390,7 @@ final class EdgeHiderService {
             for side in HiddenSide.allCases where side != .automatic {
                 let windows = managed.sorted { $0.key < $1.key }.map(\.value)
                     .filter { $0.state == .hidden && $0.screenFrame == screen.frame && $0.side == side }
-                let horizontal = side == .top || side == .bottom
+                let horizontal = side == .top
                 let length = horizontal ? screen.frame.width : screen.frame.height
                 let stride = min(CGFloat(64), length / CGFloat(max(1, windows.count)))
                 let start = (horizontal ? screen.frame.midX : screen.frame.midY) - CGFloat(windows.count) * stride / 2
