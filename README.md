@@ -9,6 +9,14 @@
 
 两版均支持左、右、上三边。Windows 版请先打开普通窗口，再从托盘菜单勾选应用。详见 [Windows 预览版指南](Windows/README.md)。
 
+## Code signing policy
+
+Windows v1.2.1 原预览包未签名。以下为拟采用的免费签名方案，尚未获批。
+
+- Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org/).
+- Author, reviewer and signing approver: [DDSHR](https://github.com/DDSHR). External contributions require review. Each signing request requires manual approval.
+- Privacy: The Windows app stores preferences locally and does not send window or application information over the network.
+
 ## macOS
 
 ![EdgeHider：窗口靠边收起，需要时轻轻唤回](docs/images/cover.png)

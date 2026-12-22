@@ -11,3 +11,4 @@ build/
 xcuserdata/
 
 /Windows/*.exe
+/Windows/version_windows_amd64.syso

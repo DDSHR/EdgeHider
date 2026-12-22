@@ -1,6 +1,8 @@
 # EdgeHider v1.2.1 for Windows 预览版
 
-面向 Windows 10 22H2 和 Windows 11 的 x64 桌面。免安装，无需另装 Go。程序尚未签名，尚待 Windows 真机验证。
+面向 Windows 10 22H2 和 Windows 11 的 x64 桌面。免安装，无需另装 Go。原版预览包未签名。请通过 EdgeHider.exe 的属性查看数字签名，系统拦截时请保留安全防护。详见 [Code signing policy](https://github.com/DDSHR/EdgeHider#code-signing-policy)。
+
+卸载时请先通过托盘恢复全部窗口并退出，再删除解压目录。要清除偏好设置，可删除 %APPDATA%\EdgeHider。
 
 1. 解压后双击 EdgeHider.exe，在任务栏通知区域找到 EdgeHider，图标可能在向上箭头里。
 2. 先打开一个普通窗口，例如记事本。点击托盘图标，在“选择应用”里勾选对应程序。默认不管理任何应用。
@@ -19,5 +21,7 @@ go test ./...
 go vet ./...
 go build -trimpath -ldflags="-H windowsgui -s -w" -o EdgeHider.exe .
 ```
+
+签名构建使用 GitHub Windows 环境的 x64 MinGW windres 与 `./build.ps1` 写入产品名及版本。
 
 跨平台测试覆盖三边判断、负坐标显示器、热区和延时。Windows 上会额外检查实际窗口滑到边缘外并留下应用图标和恢复。建议再手动验证多屏、锁屏、截屏以及关闭总开关时的行为。
