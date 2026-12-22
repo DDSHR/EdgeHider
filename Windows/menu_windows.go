@@ -14,6 +14,7 @@ import (
 type settings struct {
 	Apps     map[string]side
 	Width    int32
+	Peek     int32
 	Delay    int64
 	Disabled bool
 }
@@ -29,7 +30,7 @@ func load() {
 	configPath = filepath.Join(dir, "EdgeHider", "settings.json")
 	b, e := os.ReadFile(configPath)
 	var c settings
-	if e == nil && json.Unmarshal(b, &c) == nil && c.Apps != nil && c.Width >= 1 && c.Width <= 30 && c.Delay >= 100 && c.Delay <= 5000 {
+	if e == nil && json.Unmarshal(b, &c) == nil && c.Apps != nil && c.Peek >= 0 && c.Peek <= 30 && c.Width >= 1 && c.Width <= 30 && c.Delay >= 100 && c.Delay <= 5000 {
 		cfg = c
 		paused = c.Disabled
 	}
@@ -143,6 +144,14 @@ func menu(hwnd uintptr) {
 	widths := sub("唤回热区")
 	for _, n := range []int32{3, 6, 10, 15, 20} {
 		add(widths, fmt.Sprintf("%d px", n), n == cfg.Width, func() { cfg.Width = n; save() })
+	}
+	peeks := sub("露出边条")
+	for _, n := range []int32{0, 1, 5, 10, 15, 20, 30} {
+		label := fmt.Sprintf("%d px", n)
+		if n == 0 {
+			label = "完全隐藏"
+		}
+		add(peeks, label, n == cfg.Peek, func() { restoreAll(); cfg.Peek = n; save() })
 	}
 	delays := sub("隐藏延时")
 	for _, n := range []int64{200, 500, 800, 1200, 2000} {

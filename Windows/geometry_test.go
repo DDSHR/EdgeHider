@@ -37,3 +37,23 @@ func TestDwell(t *testing.T) {
 		t.Fatal("delay or cancellation")
 	}
 }
+
+func TestEdgeStripAndSharedBoundary(t *testing.T) {
+	w := rect{-1280, 0, 0, 900}
+	raw := rect{-1288, 92, -872, 508}
+	visible := rect{-1280, 100, -880, 500}
+	if got := parked(raw, visible, w, left, 5); got.Right-8 != w.Left+5 || got.Top != raw.Top {
+		t.Fatal(got)
+	}
+	if got := parked(raw, visible, w, right, 0); got.Left+8 != 0 || !got.overlaps(rect{0, 0, 1920, 1080}) {
+		t.Fatal(got)
+	}
+	if got := parked(raw, visible, w, top, 10); got.Bottom-8 != 10 || got.Left != raw.Left {
+		t.Fatal(got)
+	}
+	for _, s := range []side{left, right, top} {
+		if labelBox(w, s, 0).overlaps(labelBox(w, s, 1)) {
+			t.Fatal("overlapping tabs")
+		}
+	}
+}

@@ -3,7 +3,7 @@ package main
 import (
 	"runtime"
 	"testing"
-	"time"
+
 	"unsafe"
 )
 
@@ -18,28 +18,39 @@ func TestNativeRestore(t *testing.T) {
 		t.Fatal("test window creation failed")
 	}
 	defer win("DestroyWindow", h)
-	before := bounds(h)
-	id := pid(h)
-	path := executable(id)
-	if path == "" || !normal(h) {
-		t.Fatal("ordinary test window not recognized")
+	if !normal(h) {
+		t.Fatal("not recognized")
 	}
-	win("ShowWindow", h, 6)
-	if win("IsIconic", h) == 0 || normal(h) {
-		t.Fatal("minimized state not recognized")
-	}
-	hidden[h] = &record{id: id, path: path}
-	defer delete(hidden, h)
-	restoreAll()
-	until := time.Now().Add(time.Second)
-	var m message
-	for win("IsIconic", h) != 0 && time.Now().Before(until) {
-		for win("PeekMessageW", uintptr(unsafe.Pointer(&m)), 0, 0, 0, 1) != 0 {
-			win("DispatchMessageW", uintptr(unsafe.Pointer(&m)))
+	m := monitor(h)
+	for _, s := range []side{left, right, top} {
+		before := outer(h)
+		if !beginHide(h, s, bounds(h), m) {
+			t.Fatal("cannot start", s)
 		}
-		time.Sleep(time.Millisecond * 10)
+		r := hidden[h]
+		animate(h, r, r.start+90)
+		if outer(h) == before || outer(h) == r.dest {
+			t.Fatal("missing slide")
+		}
+		animate(h, r, r.start+180)
+		animate(h, r, r.start+200)
+		if !r.done || win("IsIconic", h) != 0 || win("IsWindowVisible", r.tab) == 0 || bounds(h).overlaps(m.Work) {
+			t.Fatalf("side %d: frame %+v work %+v state %+v", s, bounds(h), m.Work, r)
+		}
+		reveal(h, r)
+		animate(h, r, r.start+180)
+		animate(h, r, r.start+200)
+		if outer(h) != before || hidden[h] != nil {
+			t.Fatal("restore failed", s)
+		}
 	}
-	if win("IsIconic", h) != 0 || bounds(h) != before {
-		t.Fatal("window did not return to its original frame")
+	before := outer(h)
+	if !beginHide(h, left, bounds(h), m) {
+		t.Fatal("hide failed")
+	}
+	animate(h, hidden[h], hidden[h].start+90)
+	restoreAll()
+	if outer(h) != before || len(hidden) != 0 {
+		t.Fatal("interrupted slide not restored")
 	}
 }

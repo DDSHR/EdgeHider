@@ -1,11 +1,11 @@
 # EdgeHider — macOS 与 Windows 窗口边缘自动隐藏工具
 
-**v1.2.0** · [下载与安装](https://github.com/DDSHR/EdgeHider/releases/latest) · [更新日志](CHANGELOG.md)
+**v1.2.1** · [下载与安装](https://github.com/DDSHR/EdgeHider/releases/latest) · [更新日志](CHANGELOG.md)
 
 | 平台 | 下载包 | 隐藏方式 |
 | --- | --- | --- |
 | macOS 13+（Apple 芯片） | macOS-arm64 | 滑出屏幕，支持边条和动画 |
-| Windows 10 22H2 / 11（x64） | Windows-x64-preview | 系统最小化，保留任务栏入口 |
+| Windows 10 22H2 / 11（x64） | Windows-x64-preview | 真实窗口滑出、边缘图标唤回、可调边条 |
 
 两版均支持左、右、上三边。Windows 版请先打开普通窗口，再从托盘菜单勾选应用。详见 [Windows 预览版指南](Windows/README.md)。
 

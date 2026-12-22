@@ -57,7 +57,7 @@ func proc(h, msg, w, l uintptr) uintptr {
 		}
 	case 0x113:
 		tick()
-	case 0x2e0, 0x7e:
+	case 0x2e0, 0x7e, 0x1a:
 		restoreAll()
 	case 0x2b1:
 		if w == 7 || w == 8 {
@@ -111,8 +111,8 @@ func main() {
 	if tray.Icon == 0 {
 		tray.Icon = win("LoadIconW", 0, 32512)
 	}
-	copy(tray.Tip[:], syscall.StringToUTF16("EdgeHider 1.2.0 · 点击选择应用"))
-	if !showTray() || win("SetTimer", h, 1, 100, 0) == 0 {
+	copy(tray.Tip[:], syscall.StringToUTF16("EdgeHider 1.2.1 · 点击选择应用"))
+	if !showTray() || win("SetTimer", h, 1, 16, 0) == 0 {
 		win("DestroyWindow", h)
 		alert("无法启动托盘服务")
 		return

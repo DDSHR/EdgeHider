@@ -1,8 +1,8 @@
-name: Publish EdgeHider 1.2.0
+name: Publish EdgeHider 1.2.1
 on:
   push:
     branches: [main]
-    paths: ['RELEASE-1.2.0.md']
+    paths: ['RELEASE-1.2.1.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,12 +15,12 @@ jobs:
       - run: |
           bash build_app.sh
           test "$(uname -m)" = arm64
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/EdgeHider.app/Contents/Info.plist)" = 1.2.0
-          ditto -c -k --sequesterRsrc --keepParent build/EdgeHider.app EdgeHider-v1.2.0-macOS-arm64.zip
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/EdgeHider.app/Contents/Info.plist)" = 1.2.1
+          ditto -c -k --sequesterRsrc --keepParent build/EdgeHider.app EdgeHider-v1.2.1-macOS-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: EdgeHider-v1.2.0-macOS-arm64.zip
+          path: EdgeHider-v1.2.1-macOS-arm64.zip
   windows:
     runs-on: windows-latest
     steps:
@@ -35,11 +35,11 @@ jobs:
       - run: |
           Copy-Item Windows/README.md README.txt
           Copy-Item LICENSE LICENSE.txt
-          Compress-Archive -Path Windows/EdgeHider.exe,README.txt,LICENSE.txt -DestinationPath EdgeHider-v1.2.0-Windows-x64-preview.zip
+          Compress-Archive -Path Windows/EdgeHider.exe,README.txt,LICENSE.txt -DestinationPath EdgeHider-v1.2.1-Windows-x64-preview.zip
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: EdgeHider-v1.2.0-Windows-x64-preview.zip
+          path: EdgeHider-v1.2.1-Windows-x64-preview.zip
   publish:
     if: github.ref == 'refs/heads/main'
     needs: [mac, windows]
@@ -57,4 +57,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum *.zip > SHA256SUMS.txt
-          gh release create v1.2.0 --target "$GITHUB_SHA" --title "EdgeHider v1.2.0 · 三边隐藏与 Windows 预览版" --notes-file ../RELEASE-1.2.0.md *.zip SHA256SUMS.txt
+          gh release create v1.2.1 --target "$GITHUB_SHA" --title "EdgeHider v1.2.1 · Windows 真实窗口贴边滑动" --notes-file ../RELEASE-1.2.1.md *.zip SHA256SUMS.txt

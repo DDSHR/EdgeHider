@@ -66,3 +66,43 @@ func (d *dwell) ready(now, delay int64, condition bool) bool {
 	}
 	return now-d.since >= delay
 }
+
+// Move the outer Win32 rectangle by the visible DWM frame's displacement.
+func parked(raw, visible, work rect, s side, peek int32) rect {
+	var dx, dy int32
+	switch s {
+	case left:
+		dx = work.Left + peek - visible.Right
+	case right:
+		dx = work.Right - peek - visible.Left
+	case top:
+		dy = work.Top + peek - visible.Bottom
+	}
+	return rect{raw.Left + dx, raw.Top + dy, raw.Right + dx, raw.Bottom + dy}
+}
+
+func (r rect) overlaps(b rect) bool {
+	return r.Left < b.Right && r.Right > b.Left && r.Top < b.Bottom && r.Bottom > b.Top
+}
+
+func labelBox(work rect, s side, slot int32) rect {
+	offset := int32(0)
+	if slot%2 == 0 {
+		offset = -slot / 2 * 36
+	} else {
+		offset = (slot + 1) / 2 * 36
+	}
+	x, y := (work.Left+work.Right)/2-16, (work.Top+work.Bottom)/2-16
+	switch s {
+	case left:
+		x = work.Left
+		y += offset
+	case right:
+		x = work.Right - 32
+		y += offset
+	case top:
+		y = work.Top
+		x += offset
+	}
+	return rect{x, y, x + 32, y + 32}
+}
